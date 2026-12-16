@@ -236,6 +236,23 @@ audio{width:100%;margin-top:12px}
 .bar.has-room{min-width:0;width:auto}
 .bar.has-room .live{width:0}
 #lesson .page{min-width:0}
+
+/* компьютер: остров и фасад рядом, этаж в один экран */
+@media(min-width:900px) and (orientation:landscape){
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);grid-template-rows:56px minmax(0,1fr);column-gap:56px;align-items:center;justify-items:center;height:max(620px,100svh);min-height:0;padding:0 max(32px,calc((100% - 1140px)/2))}
+.room .top2{grid-column:1/-1;grid-row:1;max-width:none}
+.room .world{grid-column:1;grid-row:2;width:100%;height:100%;min-height:0;margin:0;padding:0 0 28px}
+.room .facade{grid-column:2;grid-row:2;max-width:460px;padding:22px 30px 30px;margin-bottom:28px}
+.room .facade h1{font-size:64px}
+.room::after{display:none}
+.room::before{left:var(--sx,50%)}
+.room:last-of-type::before,.room[data-i="6"]::before{top:52%}
+/* урок: комната слева, задания справа */
+#lesson .page:has(.bar.has-room){max-width:1180px;padding:32px 40px 32px 500px}
+#lesson .bar.has-room{position:fixed;top:0;bottom:0;left:max(24px,calc(50% - 590px));width:420px!important;margin:0;padding:24px 0;flex-direction:column;align-items:flex-start;justify-content:flex-start;background:none}
+#lesson .bar.has-room .live{order:2;flex:1;width:100%;height:auto;min-height:0;margin:0}
+#lesson .bar.has-room button{order:1;margin:0;padding:8px 0}
+}
 </style>
 </head>
 <body>
@@ -918,7 +935,7 @@ render=function(){
  sizeShaft();paintSky();
 };
 /* ширина ствола = ширина основания острова на этом экране */
-function sizeShaft(){main.querySelectorAll('.room').forEach(el=>{const w=el.querySelector('.world'),r=w.getBoundingClientRect(),vb=w.viewBox.baseVal;el.style.setProperty('--sw',208*Math.min(r.width/vb.width,r.height/vb.height)+'px')})}
+function sizeShaft(){main.querySelectorAll('.room').forEach(el=>{const w=el.querySelector('.world'),r=w.getBoundingClientRect(),vb=w.viewBox.baseVal;el.style.setProperty('--sx',r.left+r.width/2-el.getBoundingClientRect().left+'px');el.style.setProperty('--sw',208*Math.min(r.width/vb.width,r.height/vb.height)+'px')})}
 addEventListener('resize',()=>{sizeShaft();paintSky()});document.fonts.ready.then(()=>{sizeShaft();paintSky()});
 
 openPlan=function(){
@@ -985,6 +1002,11 @@ history.scrollRestoration='manual';
 ['Hallway','Now','Yesterday','Some time ago','Coffee','Castle','Samurai'].forEach((t,i)=>R[i].t=t);
 render();
 go((()=>{const x=R.findIndex(r=>r.l.some(([id])=>!S.done[id]));return x<0?R.length-1:x})());
+
+/* колесо над комнатой слева тоже листает урок */
+document.querySelector('#lesson').addEventListener('wheel',e=>{const d=e.currentTarget,bar=e.target.closest&&e.target.closest('.bar.has-room');if(!bar||getComputedStyle(bar).position!=='fixed')return;d.scrollTop+=e.deltaY*(e.deltaMode?16:1);e.preventDefault()},{passive:false});
+/* все голосовые записаны: урок можно завершить, а не «записать позже» */
+new MutationObserver(()=>{const d=document.querySelector('#lesson'),cards=[...d.querySelectorAll('.vc')];if(!cards.length||!cards.every(c=>c.querySelector('audio')||c.nextElementSibling?.tagName==='AUDIO'))return;const b=[...d.querySelectorAll('.foot button')].find(x=>x.textContent==='Записать позже');if(b){b.textContent='Завершить урок';b.className='btn'}}).observe(document.querySelector('#lesson'),{childList:true,subtree:true});
 })();
 </script>
 </body>
